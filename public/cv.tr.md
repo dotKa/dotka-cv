@@ -22,7 +22,7 @@ Yasin Karadeniz'in interaktif CV ve portfolyosu; gerçek zamanlı yazılım, AI 
 ### Full Stack Developer — GridStudio
 
 - Tarih: Haz 2020 — Günümüz
-- Lokasyon: Dubai Internet City / UAE · Remote
+- Lokasyon: İstanbul, Türkiye · Remote
 - Meteor.js ve modern frontend araçları dahil JavaScript odaklı stack'lerle full-stack web uygulamaları, entegrasyonlar ve iş sistemleri geliştiriyorum.
 
 ### Full Stack Developer — Bordo.io
@@ -95,6 +95,24 @@ Stack: RS485, DMX, USB-DMX, 3D Printing, Hardware, Production
 - Windows, macOS ve Linux sürümleri; 10 dilde README
 
 Stack: Electron, TypeScript, Node.js, CLI, Art-Net, DMX, Open Source
+
+### Relackout RDM
+
+- Tip: Açık Kaynak / Sahne Teknolojisi / Masaüstü & CLI
+- Yıl: 2026 — Günümüz
+- URL: https://cv.dotka.xyz/projects/relackout-rdm
+- Relackout RDM, RDM (ANSI E1.20) ile ışık armatürleriyle DMX kablosu üzerinden çift yönlü haberleşir; böylece adres ayarlamak için merdivene çıkmak gerekmez. USB DMX arayüzleri ve Art-Net node'ları üzerinden hattaki tüm RDM cihazlarını bulur, adres ve modlarını ayarlar, sensörlerini ve uyarılarını okur. RDM çekirdeğini Relackout ile paylaşır; masaüstü uygulaması ve komut satırı aracı olarak gelir.
+
+Öne Çıkanlar:
+- MIT lisanslı açık kaynak; hesap gerektirmez
+- RDM cihazlarını model, mod, adres ve yazılım sürümüyle birlikte bulur
+- Tek armatürü veya birçoğunu sırayla adresler; önizleme ve çakışmaları gösteren adres haritası sunar
+- Sıcaklık, voltaj, fan hızı, cihaz ve lamba saatleri ile uyarıları okur
+- DMX USB Pro, Open DMX / FTDI ve Art-Net bağlantılarını destekler; her mesaj ham baytlarıyla incelenebilir
+- Hatta Remana'nın kendi ESTA üretici kimliğiyle (0x0368) tanınır
+- 5 dilde arayüz; JSON çıktılı CLI ve donanımsız denemek için demo rig
+
+Stack: TypeScript, Electron, React, Node.js, CLI, RDM, DMX, Art-Net, Open Source
 
 ### Kalfa
 

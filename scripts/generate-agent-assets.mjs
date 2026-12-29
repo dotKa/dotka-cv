@@ -11,7 +11,7 @@ const rootDir = dirname(fileURLToPath(import.meta.url)).replace(/\/scripts$/, ""
 const publicDir = join(rootDir, "public");
 const wellKnownDir = join(publicDir, ".well-known");
 const siteUrl = normalizeSiteUrl(process.env.VITE_SITE_URL || "https://example.com");
-const profileImageSource = join(rootDir, "references/img/WhatsApp Image 2026-04-24 at 17.02.48.jpeg");
+const profileImageSource = join(rootDir, "references/img/linkedin-profile-2026-12.jpeg");
 
 const staticRoutes = ["/", "/about", "/projects", "/experience", "/contact", "/cv/print"];
 const projectRoutes = projects.map((project) => `/projects/${project.id}`);

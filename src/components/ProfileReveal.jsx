@@ -12,8 +12,14 @@ const MAX_BACKGROUND_NODES = 120;
 const MIN_NODE_DISTANCE = 12;
 const CONNECTION_DISTANCE = 35;
 const NODE_RADIUS = 0.75;
-const PHASE_3_START = 4000;
-const ANIMATION_END = 5000;
+const MIN_EDGE_BRIGHTNESS = 150;
+const ACCENT_TINT = 0.35;
+const WASH_SIZE = 12;
+const WASH_START = 2300;
+const REVEAL_START = 3800;
+const ANIMATION_END = 5200;
+const START_GROUND = { r: 15, g: 23, b: 42 };
+const FALLBACK_ACCENT = { r: 103, g: 232, b: 249 };
 
 function drawCoverImage(ctx, image, width, height) {
   const containerRatio = width / height;
@@ -34,6 +40,108 @@ function drawCoverImage(ctx, image, width, height) {
   }
 
   ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+}
+
+function mixColor(from, to, amount) {
+  return {
+    r: Math.round(from.r + (to.r - from.r) * amount),
+    g: Math.round(from.g + (to.g - from.g) * amount),
+    b: Math.round(from.b + (to.b - from.b) * amount)
+  };
+}
+
+// Scales a color so its strongest channel hits `peak`, which keeps the hue.
+function scaleToPeak(color, peak) {
+  const factor = peak / Math.max(1, color.r, color.g, color.b);
+  return {
+    r: Math.round(color.r * factor),
+    g: Math.round(color.g * factor),
+    b: Math.round(color.b * factor)
+  };
+}
+
+// Dark photos would make the outline fade into the background, so lift edge colors to a minimum brightness.
+function liftColor({ r, g, b }) {
+  const lift = Math.max(0, MIN_EDGE_BRIGHTNESS - (r + g + b) / 3);
+  return {
+    r: Math.min(255, Math.round(r + lift)),
+    g: Math.min(255, Math.round(g + lift)),
+    b: Math.min(255, Math.round(b + lift))
+  };
+}
+
+// Reads two colors from the photo: its shadow tone for the canvas ground, and its
+// dominant saturated hue for the outline, the scan line and the light sweep.
+function readPhotoPalette(data) {
+  const shadow = { r: 0, g: 0, b: 0, count: 0 };
+  const hues = Array.from({ length: 12 }, () => ({ r: 0, g: 0, b: 0, weight: 0 }));
+  let samples = 0;
+
+  for (let i = 0; i < data.length; i += 16) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const max = Math.max(r, g, b);
+    const chroma = max - Math.min(r, g, b);
+    samples++;
+
+    if (max < 90) {
+      shadow.r += r;
+      shadow.g += g;
+      shadow.b += b;
+      shadow.count++;
+    }
+
+    if (chroma > 24) {
+      let hue;
+      if (max === r) hue = ((g - b) / chroma + 6) % 6;
+      else if (max === g) hue = (b - r) / chroma + 2;
+      else hue = (r - g) / chroma + 4;
+
+      // Weigh by saturation as well as area, so a deep curtain beats pale skin.
+      const weight = (chroma * chroma) / max;
+      const bucket = hues[Math.round(hue * 2) % 12];
+      bucket.r += r * weight;
+      bucket.g += g * weight;
+      bucket.b += b * weight;
+      bucket.weight += weight;
+    }
+  }
+
+  const dominant = hues.reduce((best, bucket) => (bucket.weight > best.weight ? bucket : best));
+  const hasAccent = dominant.weight > samples;
+
+  return {
+    ground: shadow.count
+      ? scaleToPeak({ r: shadow.r / shadow.count, g: shadow.g / shadow.count, b: shadow.b / shadow.count }, 34)
+      : START_GROUND,
+    accent: hasAccent
+      ? scaleToPeak(
+          {
+            r: dominant.r / dominant.weight,
+            g: dominant.g / dominant.weight,
+            b: dominant.b / dominant.weight
+          },
+          235
+        )
+      : FALLBACK_ACCENT
+  };
+}
+
+// A tiny copy of the photo: stretched back up it becomes a soft wash of the photo's colors.
+function createColorWash(image) {
+  const wash = document.createElement("canvas");
+  wash.width = WASH_SIZE;
+  wash.height = WASH_SIZE;
+  const washCtx = wash.getContext("2d");
+  washCtx.imageSmoothingQuality = "high";
+  drawCoverImage(washCtx, image, WASH_SIZE, WASH_SIZE);
+  return wash;
+}
+
+function progressBetween(elapsed, start, end) {
+  const t = Math.min(1, Math.max(0, (elapsed - start) / (end - start)));
+  return t * t * (3 - 2 * t);
 }
 
 function waitForImage(image) {
@@ -101,9 +209,13 @@ export function ProfileReveal() {
       canvas.width = width;
       canvas.height = height;
 
-      imageWrapper.classList.remove("profile-scan-anim");
+      imageWrapper.classList.remove("profile-scan-anim", "profile-fade-anim");
       imageWrapper.style.opacity = "0";
-      canvas.style.opacity = "1";
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        imageWrapper.classList.add("profile-fade-anim");
+        return;
+      }
 
       let mainData;
       let silData;
@@ -118,9 +230,12 @@ export function ProfileReveal() {
         ctx.clearRect(0, 0, width, height);
       } catch {
         imageWrapper.classList.add("profile-scan-anim");
-        canvas.style.opacity = "0";
         return;
       }
+
+      const { ground, accent } = readPhotoPalette(mainData);
+      const colorWash = createColorWash(imgElement);
+      imageWrapper.style.setProperty("--photo-accent", `${accent.r} ${accent.g} ${accent.b}`);
 
       const potentialEdges = [];
 
@@ -148,10 +263,9 @@ export function ProfileReveal() {
             }
 
             if (isEdge) {
-              const mainR = mainData[idx];
-              const mainG = mainData[idx + 1];
-              const mainB = mainData[idx + 2];
-              potentialEdges.push({ tx: x, ty: y, r: mainR, g: mainG, b: mainB });
+              const photoColor = { r: mainData[idx], g: mainData[idx + 1], b: mainData[idx + 2] };
+              const color = liftColor(mixColor(photoColor, accent, ACCENT_TINT));
+              potentialEdges.push({ tx: x, ty: y, ...color });
             }
           }
         }
@@ -262,8 +376,20 @@ export function ProfileReveal() {
       function animate() {
         const elapsed = performance.now() - startTime;
 
-        ctx.fillStyle = "rgba(15, 23, 42, 0.3)";
+        const wash = progressBetween(elapsed, WASH_START, REVEAL_START);
+        const base = mixColor(START_GROUND, ground, progressBetween(elapsed, 0, WASH_START));
+        const nodeStrength = 1 - wash * 0.7;
+
+        // The 0.3 alpha leaves short particle trails.
+        ctx.fillStyle = `rgba(${base.r}, ${base.g}, ${base.b}, 0.3)`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (wash > 0) {
+          ctx.globalAlpha = 0.3 * wash;
+          ctx.drawImage(colorWash, 0, 0, canvas.width, canvas.height);
+          ctx.globalAlpha = 1;
+        }
+
         ctx.globalCompositeOperation = "screen";
         ctx.lineWidth = 0.3;
 
@@ -278,7 +404,7 @@ export function ProfileReveal() {
 
             ctx.beginPath();
             ctx.arc(node.x, node.y, NODE_RADIUS, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${node.r}, ${node.g}, ${node.b}, ${node.opacity})`;
+            ctx.fillStyle = `rgba(${node.r}, ${node.g}, ${node.b}, ${node.opacity * nodeStrength})`;
             ctx.fill();
 
             node.connections.forEach((target) => {
@@ -286,7 +412,7 @@ export function ProfileReveal() {
                 const currentDist = Math.hypot(node.x - target.x, node.y - target.y);
 
                 if (currentDist < CONNECTION_DISTANCE + 15) {
-                  const lineOpacity = Math.min(node.opacity, target.opacity) * (1 - currentDist / (CONNECTION_DISTANCE + 15)) * 0.7;
+                  const lineOpacity = Math.min(node.opacity, target.opacity) * (1 - currentDist / (CONNECTION_DISTANCE + 15)) * 0.7 * nodeStrength;
                   const avgR = (node.r + target.r) / 2;
                   const avgG = (node.g + target.g) / 2;
                   const avgB = (node.b + target.b) / 2;
@@ -304,9 +430,9 @@ export function ProfileReveal() {
 
         ctx.globalCompositeOperation = "source-over";
 
-        if (elapsed > PHASE_3_START && !imageWrapper.classList.contains("profile-scan-anim")) {
+        // The wash stays on the canvas, so the sharp photo opens over its own colors.
+        if (elapsed > REVEAL_START && !imageWrapper.classList.contains("profile-scan-anim")) {
           imageWrapper.classList.add("profile-scan-anim");
-          canvas.style.opacity = "0";
         }
 
         if (elapsed < ANIMATION_END && !cancelled) {
@@ -340,7 +466,7 @@ export function ProfileReveal() {
           }
         }}
       />
-      <canvas ref={canvasRef} className="absolute inset-0 z-20 h-full w-full transition-opacity duration-500 ease-out" />
+      <canvas ref={canvasRef} className="absolute inset-0 z-20 h-full w-full" />
       <div ref={imageWrapperRef} className="profile-reveal-image-wrapper pointer-events-none absolute inset-0 z-30 opacity-0">
         <img
           ref={finalImageRef}
@@ -362,7 +488,7 @@ export function ProfileReveal() {
           className="profile-light-sweep-grayscale absolute inset-0 h-full w-full object-cover"
         />
         <div className="profile-light-sweep-beam absolute inset-0" />
-        <div className="profile-reveal-scan-line absolute left-0 top-0 z-10 h-[3px] w-full bg-white/90 opacity-0 shadow-[0_0_15px_rgba(255,255,255,0.8),0_0_30px_cyan]" />
+        <div className="profile-reveal-scan-line absolute inset-0 z-10 opacity-0" />
       </div>
     </div>
   );

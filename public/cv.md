@@ -22,7 +22,7 @@ Interactive CV and portfolio of Yasin Karadeniz, a full-stack developer building
 ### Full Stack Developer — GridStudio
 
 - Date: Jun 2020 — Present
-- Location: Dubai Internet City / UAE · Remote
+- Location: İstanbul, Türkiye · Remote
 - Developing full-stack web applications, integrations and business systems with JavaScript-focused stacks including Meteor.js and modern frontend tools.
 
 ### Full Stack Developer — Bordo.io
@@ -95,6 +95,24 @@ Highlights:
 - Windows, macOS and Linux builds; README in 10 languages
 
 Stack: Electron, TypeScript, Node.js, CLI, Art-Net, DMX, Open Source
+
+### Relackout RDM
+
+- Type: Open Source / Stage Technology / Desktop & CLI
+- Year: 2026 — Present
+- URL: https://cv.dotka.xyz/projects/relackout-rdm
+- Relackout RDM uses RDM (ANSI E1.20) to talk back and forth with lighting fixtures over the DMX cable, so addressing a rig no longer means climbing a ladder. It finds every RDM device on a line, sets addresses and modes, and reads sensors and warnings over USB DMX interfaces and Art-Net nodes. It shares its RDM core with Relackout and ships as a desktop app and a command line tool.
+
+Highlights:
+- Open source under MIT, no account required
+- Discovers RDM devices with model, mode, address and software version
+- Addresses one fixture or many in sequence, with a preview and an address map that shows overlaps
+- Reads temperatures, voltages, fan speeds, device and lamp hours, and warnings
+- Supports DMX USB Pro, Open DMX / FTDI and Art-Net; every message can be inspected as raw bytes
+- Identifies itself with Remana's own ESTA manufacturer ID (0x0368)
+- Interface in 5 languages; CLI with JSON output and a demo rig for use without hardware
+
+Stack: TypeScript, Electron, React, Node.js, CLI, RDM, DMX, Art-Net, Open Source
 
 ### Kalfa
 

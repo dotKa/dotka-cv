@@ -11,7 +11,7 @@ export const experience = [
     role: "Full Stack Developer",
     company: "GridStudio",
     date: "Jun 2020 — Present",
-    location: "Dubai Internet City / UAE · Remote",
+    location: "İstanbul, Türkiye · Remote",
     details:
       "Developing full-stack web applications, integrations and business systems with JavaScript-focused stacks including Meteor.js and modern frontend tools."
   },
@@ -55,7 +55,7 @@ const experienceTranslations = {
       role: "Full Stack Developer",
       company: "GridStudio",
       date: "Haz 2020 — Günümüz",
-      location: "Dubai Internet City / UAE · Remote",
+      location: "İstanbul, Türkiye · Remote",
       details:
         "Meteor.js ve modern frontend araçları dahil JavaScript odaklı stack'lerle full-stack web uygulamaları, entegrasyonlar ve iş sistemleri geliştiriyorum."
     },

@@ -57,29 +57,38 @@ a {
 @keyframes profileScanReveal {
   0% {
     clip-path: inset(0 0 100% 0);
-    filter: brightness(1.5) contrast(120%);
+    opacity: 1;
   }
 
   100% {
     clip-path: inset(0 0 0 0);
-    filter: brightness(1) contrast(100%);
     opacity: 1;
   }
 }
 
 @keyframes profileScanLineMove {
   0% {
-    top: 0%;
+    transform: translateY(-100%);
     opacity: 1;
   }
 
-  90% {
+  80% {
     opacity: 1;
   }
 
   100% {
-    top: 100%;
+    transform: translateY(0);
     opacity: 0;
+  }
+}
+
+@keyframes profileFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }
 
@@ -108,14 +117,27 @@ a {
   animation: fadeIn 0.35s ease-out both;
 }
 
+.profile-reveal-image-wrapper {
+  --photo-accent: 103 232 249;
+}
+
+/* The line sits on the clip edge, so both must share one duration and curve. */
 .profile-reveal-image-wrapper.profile-scan-anim {
-  opacity: 1;
   clip-path: inset(0 0 100% 0);
-  animation: profileScanReveal 1.5s ease-in-out forwards;
+  animation: profileScanReveal 1.2s cubic-bezier(0.77, 0, 0.175, 1) forwards;
 }
 
 .profile-scan-anim .profile-reveal-scan-line {
-  animation: profileScanLineMove 1.5s ease-in-out forwards;
+  animation: profileScanLineMove 1.2s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+}
+
+.profile-reveal-scan-line {
+  background-image: linear-gradient(to top, rgb(var(--photo-accent) / 0.32), transparent 20%);
+  border-bottom: 1px solid rgb(var(--photo-accent));
+}
+
+.profile-reveal-image-wrapper.profile-fade-anim {
+  animation: profileFadeIn 0.4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 .profile-light-sweep-grayscale {
@@ -137,13 +159,20 @@ a {
     transparent 0 40%,
     rgba(255, 255, 255, 0.04) 45%,
     rgba(255, 255, 255, 0.32) 50%,
-    rgba(180, 240, 255, 0.16) 55%,
+    rgb(var(--photo-accent) / 0.16) 55%,
     transparent 62% 100%
   );
   background-size: 320% 320%;
   background-position: 220% 220%;
   mix-blend-mode: screen;
   animation: profileLightSweep 6.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-light-sweep-grayscale,
+  .profile-light-sweep-beam {
+    animation: none;
+  }
 }
 
 .print-cv-page {

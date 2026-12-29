@@ -60,6 +60,28 @@ export const projects = [
     unlockHint: "ArtNet 2 USB viewed"
   },
   {
+    id: "relackout-rdm",
+    title: "Relackout RDM",
+    type: "Open Source / Stage Technology / Desktop & CLI",
+    year: "2026 — Present",
+    short: "Free, open-source (MIT) RDM app and CLI to find, address and check lighting fixtures.",
+    story:
+      "Relackout RDM uses RDM (ANSI E1.20) to talk back and forth with lighting fixtures over the DMX cable, so addressing a rig no longer means climbing a ladder. It finds every RDM device on a line, sets addresses and modes, and reads sensors and warnings over USB DMX interfaces and Art-Net nodes. It shares its RDM core with Relackout and ships as a desktop app and a command line tool.",
+    points: [
+      "Open source under MIT, no account required",
+      "Discovers RDM devices with model, mode, address and software version",
+      "Addresses one fixture or many in sequence, with a preview and an address map that shows overlaps",
+      "Reads temperatures, voltages, fan speeds, device and lamp hours, and warnings",
+      "Supports DMX USB Pro, Open DMX / FTDI and Art-Net; every message can be inspected as raw bytes",
+      "Identifies itself with Remana's own ESTA manufacturer ID (0x0368)",
+      "Interface in 5 languages; CLI with JSON output and a demo rig for use without hardware"
+    ],
+    stack: ["TypeScript", "Electron", "React", "Node.js", "CLI", "RDM", "DMX", "Art-Net", "Open Source"],
+    link: "https://www.relackout.com/rdm-app/",
+    repo: "https://github.com/remanatech/relackout-rdm",
+    unlockHint: "Relackout RDM viewed"
+  },
+  {
     id: "kalfa",
     title: "Kalfa",
     type: "Product / AI Studio / SaaS",
@@ -257,6 +279,23 @@ const projectTranslations = {
         "Windows, macOS ve Linux sürümleri; 10 dilde README"
       ],
       unlockHint: "ArtNet 2 USB görüntülendi"
+    },
+    "relackout-rdm": {
+      type: "Açık Kaynak / Sahne Teknolojisi / Masaüstü & CLI",
+      year: "2026 — Günümüz",
+      short: "Işık armatürlerini bulmak, adreslemek ve kontrol etmek için ücretsiz, açık kaynak (MIT) RDM uygulaması ve CLI.",
+      story:
+        "Relackout RDM, RDM (ANSI E1.20) ile ışık armatürleriyle DMX kablosu üzerinden çift yönlü haberleşir; böylece adres ayarlamak için merdivene çıkmak gerekmez. USB DMX arayüzleri ve Art-Net node'ları üzerinden hattaki tüm RDM cihazlarını bulur, adres ve modlarını ayarlar, sensörlerini ve uyarılarını okur. RDM çekirdeğini Relackout ile paylaşır; masaüstü uygulaması ve komut satırı aracı olarak gelir.",
+      points: [
+        "MIT lisanslı açık kaynak; hesap gerektirmez",
+        "RDM cihazlarını model, mod, adres ve yazılım sürümüyle birlikte bulur",
+        "Tek armatürü veya birçoğunu sırayla adresler; önizleme ve çakışmaları gösteren adres haritası sunar",
+        "Sıcaklık, voltaj, fan hızı, cihaz ve lamba saatleri ile uyarıları okur",
+        "DMX USB Pro, Open DMX / FTDI ve Art-Net bağlantılarını destekler; her mesaj ham baytlarıyla incelenebilir",
+        "Hatta Remana'nın kendi ESTA üretici kimliğiyle (0x0368) tanınır",
+        "5 dilde arayüz; JSON çıktılı CLI ve donanımsız denemek için demo rig"
+      ],
+      unlockHint: "Relackout RDM görüntülendi"
     },
     kalfa: {
       type: "Ürün / AI Stüdyo / SaaS",
