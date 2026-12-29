@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from "react-router";
 import { LogLine } from "./components/LogLine";
 import { SkillsMarquee } from "./components/SkillsMarquee";
@@ -92,6 +92,7 @@ function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const logRef = useRef(null);
+  const mainRef = useRef(null);
   const [logOpen, setLogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState(readStoredSelectedProjectId);
@@ -118,6 +119,11 @@ function AppShell() {
   useEffect(() => {
     window.localStorage.setItem(visitedProjectsStorageKey, JSON.stringify(visitedProjects));
   }, [visitedProjects]);
+
+  // <main> is the scroll container and stays mounted across routes, so it keeps its old position.
+  useLayoutEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: "instant" });
+  }, [location.pathname]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -237,7 +243,7 @@ function AppShell() {
         )}
       </header>
 
-      <main className={`fixed left-0 right-0 z-10 overflow-y-auto px-5 md:px-10 ${logOpen ? "bottom-[258px] top-[84px]" : "bottom-[126px] top-[84px]"}`}>
+      <main ref={mainRef} className={`fixed left-0 right-0 z-10 overflow-y-auto px-5 md:px-10 ${logOpen ? "bottom-[258px] top-[84px]" : "bottom-[126px] top-[84px]"}`}>
         <Routes>
           <Route index element={<IntroScene discoveredCount={discoveredCount} go={go} randomDiscovery={randomDiscovery} />} />
           <Route path="about" element={<AboutScene />} />
